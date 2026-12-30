@@ -171,6 +171,14 @@ pub fn request(url: &str, data: Option<&Object>, limit: usize) -> Result<Object,
     }
 }
 
+/// Rohe Antwort, nur bei Erfolg.
+pub fn bytes(url: &str, limit: usize) -> Result<Vec<u8>, Error> {
+    match exchange(url, None, limit)? {
+        (200..=299, answer) => Ok(answer),
+        (status, _) => Err(Error::Http(status)),
+    }
+}
+
 pub fn get(url: &str) -> Result<Object, Error> {
     request(url, None, MAX_READ)
 }

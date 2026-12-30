@@ -25,6 +25,7 @@ pub mod texts;
 pub mod theme;
 pub mod tray;
 pub mod ui;
+pub mod update;
 
 /// Eigene Nummer der App, unabhängig von der des Addons.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

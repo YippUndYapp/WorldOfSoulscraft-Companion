@@ -107,6 +107,15 @@ Root: HKCU; Subkey: "{#RunKey}"; ValueType: none; ValueName: "{#RunName}"; Flags
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+var
+  Installed: String;
+
+{ Aufruf aus der App: /update=1 /relaunch=<Startparameter>. Muss so bleiben, ältere Fassungen rufen es auf. }
+function Updating: Boolean;
+begin
+  Result := ExpandConstant('{param:update|0}') = '1';
+end;
+
 function HasAutostart: Boolean;
 begin
   Result := RegValueExists(HKCU, '{#RunKey}', '{#RunName}');
@@ -128,6 +137,7 @@ end;
 { Eine laufende App beenden, damit ihre Datei ersetzt werden kann. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
+  Installed := ExpandConstant('{app}\{#AppExe}');
   ExtractTemporaryFile('{#AppExe}');
   if not QuitApp(ExpandConstant('{tmp}\{#AppExe}')) then
     Result := CustomMessage('StillRunning');
@@ -138,6 +148,15 @@ begin
   { Ein vorhandener Eintrag kann auf eine andere Kopie der App zeigen. Form wie in src/desktop.rs. }
   if (CurStep = ssPostInstall) and (HasAutostart or WizardIsTaskSelected('autostart')) then
     RegWriteStringValue(HKCU, '{#RunKey}', '{#RunName}', ExpandConstant('"{app}\{#AppExe}" --tray'));
+end;
+
+{ Nach einem Update aus der App läuft sie weiter, auch wenn das Setup gescheitert ist. }
+procedure DeinitializeSetup;
+var
+  Code: Integer;
+begin
+  if Updating and (Installed <> '') then
+    Exec(Installed, ExpandConstant('{param:relaunch|}'), ExtractFileDir(Installed), SW_SHOWNORMAL, ewNoWait, Code);
 end;
 
 function InitializeUninstall: Boolean;

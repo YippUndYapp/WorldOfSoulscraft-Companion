@@ -43,7 +43,9 @@ pub fn run(setup: Setup) {
                 Some(Wish::Quit) => lock(&app).quit(),
                 None => {}
             }
-            lock(&app).tick();
+            let mut app = lock(&app);
+            app.tick();
+            app.watch_updates();
         }
     });
     loop {
@@ -69,5 +71,12 @@ pub fn run(setup: Setup) {
         // Wunsch nach dem Fenster, während es zuging: gleich wieder öffnen (nicht, wenn es sich gar nicht öffnen lässt)
         app.window_open = app.raise && result.is_ok();
         app.quit |= !stays;
+    }
+    // zuletzt: das Setup wartet auf das Ende dieser App
+    let mut app = lock(&app);
+    if let Some(installer) = app.installer.take()
+        && let Err(e) = (app.setup.start_setup)(&installer.setup, &installer.arguments())
+    {
+        log::error(format!("Update-Setup startet nicht: {e}"));
     }
 }

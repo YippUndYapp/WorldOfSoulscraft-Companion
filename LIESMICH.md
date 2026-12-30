@@ -15,7 +15,7 @@ Windows-App zum WoW-Forever-Addon **[World of Soulscraft](https://www.curseforge
 
 Das Setup ist nicht signiert, darum meldet Windows eventuell „Der Computer wurde durch Windows geschützt“. Klicke auf **Weitere Informationen** und dann auf **Trotzdem ausführen**. Bei jeder Version steht die SHA-256-Prüfsumme der Setup-Datei, und unter [Actions](../../actions) siehst du, wie sie gebaut wurde.
 
-Für ein Update startest du das neue Setup. Es beendet die laufende App und behält deine Einstellungen.
+Die App meldet sich, wenn es eine neue Version gibt, und zeigt, was sich geändert hat. Klicke auf **Jetzt installieren**, dann aktualisiert sie sich und startet neu. In den Einstellungen kannst du erlauben, dass sie Updates von selbst installiert, solange WoW zu ist. Version 1.0.0 kann das noch nicht: Starte dafür einmal das neue Setup. Deine Einstellungen bleiben.
 
 ## Was sie macht
 
@@ -28,7 +28,7 @@ Sie liest nicht den Arbeitsspeicher von WoW und drückt keine Tasten.
 
 ## Deine Daten
 
-Die App sendet deinen Soulscraft-Eintrag und die deiner Koop-Partner: Seelen-ID, Soulscraft-Name, Klasse und Zeiten. WoW-Account und Charaktername sendet sie nicht. Von der Anmeldung speichert der Server eine verschlüsselte Kennnummer, keinen Namen und keine E-Mail. Uploads, Anmeldungen und Fehler werden 90 Tage lang protokolliert, ohne IP-Adresse. **Meine Daten löschen** in der App entfernt deinen Eintrag vom Server.
+Die App sendet deinen Soulscraft-Eintrag und die deiner Koop-Partner: Seelen-ID, Soulscraft-Name, Klasse und Zeiten. WoW-Account und Charaktername sendet sie nicht. Von der Anmeldung speichert der Server eine verschlüsselte Kennnummer, keinen Namen und keine E-Mail. Uploads, Anmeldungen und Fehler werden 90 Tage lang protokolliert, ohne IP-Adresse. Beim Start und einmal am Tag fragt die App bei GitHub nach einer neuen Version, dabei sieht GitHub deine IP-Adresse. **Meine Daten löschen** in der App entfernt deinen Eintrag vom Server.
 
 ## Etwas geht nicht?
 

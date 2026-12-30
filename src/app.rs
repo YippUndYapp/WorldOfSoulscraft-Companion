@@ -29,6 +29,7 @@ use crate::reports::{self, Pending};
 use crate::saves::{self, Restored};
 use crate::sync::{self, Outcome, read_dbs, retry_delay};
 use crate::texts::{Texts, fill};
+use crate::update::{self, Installer, Phase, Release};
 
 pub const THEMES: [&str; 3] = ["system", "light", "dark"];
 pub const PROVIDERS: [(&str, &str); 2] = [("discord", "Discord"), ("twitch", "Twitch")];
@@ -39,6 +40,8 @@ const SERVER: &str = "https://soulscraft-board.soulscraft-board.workers.dev";
 pub const POLL: Duration = Duration::from_secs(5);
 /// Bestenliste auch ohne eigene Änderung so oft holen
 const REFRESH: Duration = Duration::from_secs(600);
+/// So oft bei GitHub nach einer neuen Version sehen
+const UPDATE_CHECK: Duration = Duration::from_secs(24 * 3600);
 const LOGIN_TIMEOUT: Duration = Duration::from_secs(300);
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -58,6 +61,7 @@ pub enum Dialog {
     Code(String),
     Restore { names: Vec<String>, selected: usize, busy: bool },
     AskRestore(String),
+    Update,
 }
 
 /// Alles, was die App außerhalb des WoW-Ordners anfasst.
@@ -72,6 +76,10 @@ pub struct Setup {
     pub wow_running: fn() -> bool,
     /// läuft in jedem gezeichneten Bild (Bildschirmfotos der Tests)
     pub on_frame: fn(&egui::Context),
+    /// Liste der Releases und der Anfang jeder erlaubten Download-Adresse
+    pub releases: String,
+    pub downloads: String,
+    pub start_setup: fn(&Path, &[&str]) -> io::Result<()>,
 }
 
 impl Default for Setup {
@@ -85,6 +93,9 @@ impl Default for Setup {
             open: desktop::open,
             wow_running: desktop::wow_running,
             on_frame: |_| {},
+            releases: update::LIST.into(),
+            downloads: update::DOWNLOADS.into(),
+            start_setup: update::start,
         }
     }
 }
@@ -101,8 +112,12 @@ pub struct App {
     /// Löschen oder Wieder-Teilnehmen läuft
     pub data_busy: bool,
     pub autostart_on: bool,
-    /// Nummer einer neueren App
+    /// Nummer einer neueren App laut Server oder Addon
     pub update: Option<String>,
+    /// neuere App, die sich herunterladen lässt
+    pub release: Option<Release>,
+    pub phase: Phase,
+    pub installer: Option<Installer>,
     /// Nummer des installierten Addons, wenn es für diese App zu alt ist
     pub old_addon: Option<String>,
     /// Text für die Zwischenablage, den das Fenster beim nächsten Zeichnen übernimmt
@@ -116,6 +131,13 @@ pub struct App {
     wake: Arc<dyn Fn() + Send + Sync>,
     this: Weak<Mutex<App>>,
     busy: bool,
+    /// laufende Hintergrund-Aufgaben
+    working: usize,
+    update_checked: Option<Instant>,
+    /// Version, deren Fenster in diesem Lauf schon aufging
+    offered: Option<String>,
+    /// heruntergeladenes Setup, das auf das Ende anderer Arbeit wartet
+    ready: Option<Ready>,
     /// nach dem laufenden Abgleich gleich noch einer
     again: bool,
     last_mtime: Option<SystemTime>,
@@ -127,6 +149,12 @@ pub struct App {
     /// Seelen-IDs aus dem letzten Abgleich
     local: BTreeSet<String>,
     folder_bad: bool,
+}
+
+struct Ready {
+    setup: PathBuf,
+    version: String,
+    automatic: bool,
 }
 
 pub fn lock(app: &Mutex<App>) -> MutexGuard<'_, App> {
@@ -161,7 +189,7 @@ fn save_settings(file: &Path, conf: &Map<String, Json>) -> io::Result<()> {
 }
 
 /// "1.2.3" -> [1, 2, 3], None für alles andere
-fn version(text: &str) -> Option<Vec<u32>> {
+pub(crate) fn version(text: &str) -> Option<Vec<u32>> {
     let parts: Vec<&str> = text.split('.').collect();
     let number = |p: &&str| (1..=4).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit());
     ((2..=4).contains(&parts.len()) && parts.iter().all(number)).then(|| parts.iter().filter_map(|p| p.parse().ok()).collect())
@@ -305,6 +333,9 @@ impl App {
                 data_busy: false,
                 autostart_on: autostart.enabled(),
                 update: None,
+                release: None,
+                phase: Phase::Unchecked,
+                installer: None,
                 old_addon: None,
                 clipboard: None,
                 window_open: false,
@@ -316,6 +347,10 @@ impl App {
                 wake,
                 this: this.clone(),
                 busy: false,
+                working: 0,
+                update_checked: None,
+                offered: None,
+                ready: None,
                 again: false,
                 last_mtime: None,
                 last_sync: None,
@@ -388,6 +423,15 @@ impl App {
 
     pub fn set_tray(&mut self, on: bool) {
         self.conf.insert("tray".into(), json!(on));
+        self.save();
+    }
+
+    pub fn auto_update(&self) -> bool {
+        self.conf.get("auto_update").is_some_and(is_set)
+    }
+
+    pub fn set_auto_update(&mut self, on: bool) {
+        self.conf.insert("auto_update".into(), json!(on));
         self.save();
     }
 
@@ -481,16 +525,18 @@ impl App {
     /// `work` läuft im Hintergrund, `done` danach mit dem Ergebnis. Bei einem Fehler `fail` und ein Hinweis in der
     /// Statuszeile (kein automatischer neuer Versuch).
     fn background<T: 'static>(
-        &self,
+        &mut self,
         work: impl FnOnce() -> Result<T, Error> + Send + 'static,
         done: impl FnOnce(&mut Self, T) + Send + 'static,
         fail: impl FnOnce(&mut Self) + Send + 'static,
     ) {
+        self.working += 1;
         let this = self.this.clone();
         thread::spawn(move || {
             let result = catch_unwind(AssertUnwindSafe(work));
             let Some(app) = this.upgrade() else { return };
             let mut app = lock(&app);
+            app.working -= 1;
             match result {
                 Ok(Ok(value)) => done(&mut app, value),
                 failed => {
@@ -695,6 +741,109 @@ impl App {
             text = text + "\n" + self.texts.get(key);
         }
         text
+    }
+
+    /// Beim Start und danach einmal am Tag nachsehen, auf Wunsch von selbst installieren.
+    pub fn watch_updates(&mut self) {
+        // beim Start mit Windows ist das Netz oft noch nicht da
+        let wait = if self.phase == Phase::Unreachable { REFRESH } else { UPDATE_CHECK };
+        if self.update_checked.is_none_or(|t| t.elapsed() > wait) {
+            self.check_updates(false);
+        }
+        // Jede Version nur einmal: ein Setup, das scheitert, soll nicht bei jedem Start wiederkommen.
+        if self.phase == Phase::Available
+            && self.release.as_ref().map(|r| &r.version) != text(&self.conf, "update_tried").as_ref()
+            && update::installed()
+            && self.unattended()
+        {
+            self.install_update(true);
+        }
+        self.start_update();
+    }
+
+    /// `asked`: auf Knopfdruck, dann geht das Fenster auch nach „Später“ wieder auf.
+    pub fn check_updates(&mut self, asked: bool) {
+        if matches!(self.phase, Phase::Checking | Phase::Downloading) {
+            return;
+        }
+        (self.phase, self.update_checked) = (Phase::Checking, Some(Instant::now()));
+        let (releases, downloads) = (self.setup.releases.clone(), self.setup.downloads.clone());
+        self.background(
+            move || Ok(update::find(&releases, &downloads)),
+            move |app, found| {
+                app.phase = Phase::Current;
+                match found {
+                    Ok(release) => app.release = release,
+                    Err(e) => {
+                        log::warning(format!("Suche nach Updates: {e}"));
+                        app.phase = Phase::Unreachable;
+                    }
+                }
+                // was früher gefunden wurde, bleibt angeboten
+                let Some(version) = app.release.as_ref().map(|r| r.version.clone()) else { return };
+                app.phase = Phase::Available;
+                if asked || app.offered.as_ref() != Some(&version) {
+                    app.offered = Some(version);
+                    app.offer_update();
+                }
+            },
+            |app| app.phase = Phase::Unreachable,
+        );
+    }
+
+    /// Unter andere kleine Fenster gelegt, damit es niemandem mitten in eine Antwort springt.
+    pub fn offer_update(&mut self) {
+        if !self.dialogs.contains(&Dialog::Update) {
+            self.dialogs.insert(0, Dialog::Update);
+        }
+    }
+
+    pub fn install_update(&mut self, automatic: bool) {
+        let Some(release) = self.release.clone().filter(|_| matches!(self.phase, Phase::Available | Phase::Failed)) else {
+            return;
+        };
+        self.phase = Phase::Downloading;
+        self.background(
+            move || Ok((update::download(&release), release.version)),
+            move |app, (setup, version)| match setup {
+                Ok(setup) => {
+                    app.ready = Some(Ready { setup, version, automatic });
+                    app.start_update();
+                }
+                Err(e) => {
+                    log::error(format!("Update {version}: {e}"));
+                    app.phase = Phase::Failed;
+                }
+            },
+            |app| app.phase = Phase::Failed,
+        );
+    }
+
+    /// Darf ein Update ohne Nachfrage laufen?
+    fn unattended(&self) -> bool {
+        self.auto_update() && !self.window_open && !self.busy && self.working == 0 && !(self.setup.wow_running)()
+    }
+
+    /// Beendet die App für das Setup, sobald kein Abgleich und keine Hintergrund-Aufgabe mehr läuft.
+    fn start_update(&mut self) {
+        let Some(ready) = self.ready.take() else { return };
+        // inzwischen WoW gestartet oder „Später“ gewählt
+        if !(if ready.automatic { self.unattended() } else { self.dialogs.contains(&Dialog::Update) }) {
+            self.phase = Phase::Available;
+            return;
+        }
+        // Eine offene Anmeldung im Browser hält nichts auf.
+        if self.busy || self.working > usize::from(self.signing) {
+            self.ready = Some(ready);
+            return;
+        }
+        if ready.automatic {
+            self.conf.insert("update_tried".into(), json!(ready.version));
+            self.save();
+        }
+        log::info(format!("Update auf {}", ready.version));
+        self.installer = Some(Installer { setup: ready.setup, hidden: !self.window_open });
+        self.quit();
     }
 
     fn report_text(&self) -> String {

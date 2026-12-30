@@ -17,7 +17,7 @@ Deutsche Anleitung: [LIESMICH.md](LIESMICH.md)
 
 The setup is not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**. Each release lists the SHA-256 of its setup file, and you can see how it was built under [Actions](../../actions).
 
-To update, run the new setup. It closes the running app and keeps your settings.
+The app tells you when there is a new version and shows what changed. Click **Install now** and it updates and restarts itself. In the settings you can let it install updates on its own while WoW is closed. Version 1.0.0 cannot do this yet: run the new setup once. Your settings stay.
 
 ## What it does
 
@@ -30,7 +30,7 @@ It does not read WoW's memory and does not press any keys.
 
 ## Your data
 
-The app sends your Soulscraft entry and those of your co-op partners: soul ID, Soulscraft name, class and times. It sends no WoW account and no character name. From your sign-in the server keeps an encrypted ID number, no name and no e-mail. Uploads, sign-ins and errors are logged for 90 days, without IP addresses. **Delete my data** in the app removes your entry from the server.
+The app sends your Soulscraft entry and those of your co-op partners: soul ID, Soulscraft name, class and times. It sends no WoW account and no character name. From your sign-in the server keeps an encrypted ID number, no name and no e-mail. Uploads, sign-ins and errors are logged for 90 days, without IP addresses. At startup and once a day the app asks GitHub for a new version, and GitHub sees your IP address when it does. **Delete my data** in the app removes your entry from the server.
 
 ## Something is broken?
 

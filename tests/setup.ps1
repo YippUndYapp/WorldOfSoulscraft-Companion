@@ -34,6 +34,11 @@ Confirm-That (-not (Get-App)) "Update beendet die laufende App"
 Confirm-That ((Get-Autostart) -eq "`"$exe`" --tray") "Autostart bleibt beim Update"
 
 Start-App
+$old = (Get-App).Id
+Invoke-Setup $Setup "/update=1 /relaunch=--tray"
+Start-Sleep 5
+$new = Get-CimInstance Win32_Process -Filter "Name = 'WorldOfSoulscraft-Companion.exe'"
+Confirm-That (@($new).Count -eq 1 -and $new.ProcessId -ne $old -and $new.CommandLine -like "*--tray*") "Update aus der App startet sie im Infobereich neu"
 Invoke-Setup "$folder\unins000.exe" ""
 for ($i = 0; $i -lt 30 -and (Test-Path $folder); $i++) { Start-Sleep 1 }
 Confirm-That (-not (Test-Path $folder)) "Programmordner weg"

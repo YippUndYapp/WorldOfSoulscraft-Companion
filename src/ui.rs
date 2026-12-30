@@ -16,6 +16,7 @@ use crate::desktop;
 use crate::texts::{LANGUAGES, Texts};
 use crate::theme::{self, BODY, SMALL, bold, button, focus_ring, gold_button, link, muted, switch};
 use crate::tray::{Tray, Waker};
+use crate::update::{Phase, Release};
 
 const WIDTH: f32 = 560.0;
 const LINKS: [(&str, &str); 2] =
@@ -187,6 +188,24 @@ impl Window {
         if switch(ui, t.get("tray"), app.keeps_in_tray()) {
             app.set_tray(!app.keeps_in_tray());
         }
+        ui.add_space(4.0);
+        if switch(ui, t.get("upd_auto"), app.auto_update()) {
+            app.set_auto_update(!app.auto_update());
+        }
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if button(ui, t.get("upd_check"), !matches!(app.phase, Phase::Checking | Phase::Downloading)).clicked() {
+                app.check_updates(true);
+            }
+            let state = match app.phase {
+                Phase::Unchecked => String::new(),
+                Phase::Checking => t.get("upd_checking").into(),
+                Phase::Current => t.get("upd_none").into(),
+                Phase::Unreachable => t.get("upd_offline").into(),
+                Phase::Available | Phase::Downloading | Phase::Failed => new_version(t, app.release.as_ref()).unwrap_or_default(),
+            };
+            ui.add(egui::Label::new(state).wrap());
+        });
         ui.add_space(12.0);
         ui.horizontal(|ui| {
             ui.label(t.get("backup"));
@@ -266,7 +285,11 @@ fn mark(ui: &mut Ui, state: State) {
     };
 }
 
-fn status(ui: &mut Ui, app: &App) {
+fn new_version(t: Texts, release: Option<&Release>) -> Option<String> {
+    Some(t.fill("upd_new", &[&release?.version]))
+}
+
+fn status(ui: &mut Ui, app: &mut App) {
     ui.horizontal_top(|ui| {
         mark(ui, app.state);
         ui.add(egui::Label::new(RichText::new(&app.status).font(bold(15.0))).wrap());
@@ -275,11 +298,12 @@ fn status(ui: &mut Ui, app: &App) {
         ui.add_space(4.0);
         ui.label(&app.detail);
     }
-    if let Some(latest) = &app.update {
+    let latest = new_version(app.texts, app.release.as_ref());
+    if let Some(text) = latest.or_else(|| Some(app.texts.fill("update", &[app.update.as_ref()?]))) {
         ui.add_space(6.0);
         let color = ui.visuals().text_color();
-        if link(ui, RichText::new(app.texts.fill("update", &[latest])).underline(), color).clicked() {
-            app.open(RELEASES);
+        if link(ui, RichText::new(text).underline(), color).clicked() {
+            if app.release.is_some() { app.offer_update() } else { app.open(RELEASES) }
         }
     }
     if let Some(addon) = &app.old_addon {
@@ -408,7 +432,7 @@ fn close(ui: &mut Ui, t: Texts, fresh: bool) -> Option<bool> {
 /// Some schließt das kleine Fenster; der Wert ist die Antwort auf eine Rückfrage.
 fn dialog_content(ui: &mut Ui, app: &mut App, dialog: &Dialog, depth: usize, fresh: bool) -> Option<bool> {
     let t = app.texts;
-    ui.set_width(if *dialog == Dialog::Privacy { 440.0 } else { 380.0 });
+    ui.set_width(if matches!(dialog, Dialog::Privacy | Dialog::Update) { 440.0 } else { 380.0 });
     ui.spacing_mut().item_spacing.y = 0.0;
     match dialog {
         Dialog::Info(text) => {
@@ -425,7 +449,48 @@ fn dialog_content(ui: &mut Ui, app: &mut App, dialog: &Dialog, depth: usize, fre
         Dialog::Privacy => {
             heading(ui, t.get("privacy_link"));
             ui.label(t.get("privacy"));
+            ui.add_space(8.0);
+            ui.label(t.get("privacy_upd"));
             buttons(ui, |ui| close(ui, t, fresh))
+        }
+        Dialog::Update => {
+            let Some(release) = app.release.clone() else { return Some(false) };
+            heading(ui, &t.fill("upd_new", &[&release.version]));
+            let color = muted(ui);
+            ui.label(RichText::new(t.fill("upd_have", &[crate::VERSION])).color(color));
+            ui.add_space(12.0);
+            if !release.notes.is_empty() {
+                ui.label(RichText::new(t.get("upd_news")).font(bold(BODY)));
+                ScrollArea::vertical().max_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
+                    release.notes.iter().for_each(|line| note(ui, line));
+                });
+            }
+            let state = match app.phase {
+                Phase::Downloading => Some("upd_loading"),
+                Phase::Failed => Some("upd_failed"),
+                _ => None,
+            };
+            if let Some(key) = state {
+                ui.add_space(12.0);
+                ui.horizontal(|ui| {
+                    if app.phase == Phase::Downloading {
+                        ui.spinner();
+                    } else {
+                        mark(ui, State::Error);
+                    }
+                    ui.label(t.get(key));
+                });
+            }
+            buttons(ui, |ui| {
+                if gold_button(ui, t.get("upd_install"), app.phase != Phase::Downloading).clicked() {
+                    app.install_update(false);
+                }
+                let later = button(ui, t.get("upd_later"), true);
+                if fresh {
+                    later.request_focus();
+                }
+                later.clicked().then_some(false)
+            })
         }
         Dialog::AskForget => question(ui, t, t.get("forget_ask"), fresh),
         Dialog::AskRestore(name) => question(ui, t, &t.fill("restore_ask", &[&app.backup_label(name)]), fresh),
@@ -480,6 +545,19 @@ fn dialog_content(ui: &mut Ui, app: &mut App, dialog: &Dialog, depth: usize, fre
                 close(ui, t, false)
             })
         }
+    }
+}
+
+/// Zeile aus den Release-Notizen, ohne die Zeichen von Markdown.
+fn note(ui: &mut Ui, line: &str) {
+    ui.add_space(4.0);
+    if line.starts_with('#') {
+        ui.label(RichText::new(line.trim_start_matches('#').trim()).font(bold(BODY)));
+    } else {
+        ui.horizontal_top(|ui| {
+            ui.label("•");
+            ui.add(egui::Label::new(line[1..].trim()).wrap());
+        });
     }
 }
 

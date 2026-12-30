@@ -96,7 +96,20 @@
   "restore_done": "Fertig: Der Spielstand vom %s ist zurück. Du kannst WoW jetzt starten.",
   "restore_fail": "Wiederherstellen hat nicht geklappt. Dein Spielstand ist unverändert.",
   "yes": "Ja",
-  "no": "Nein"
+  "no": "Nein",
+  "upd_auto": "Updates von selbst installieren, wenn WoW und dieses Fenster zu sind",
+  "upd_check": "Nach Updates suchen",
+  "upd_checking": "Wird geprüft …",
+  "upd_none": "Du hast die neueste Version.",
+  "upd_offline": "Keine Verbindung zu GitHub.",
+  "upd_new": "Neue Version %s",
+  "upd_have": "Installiert ist %s",
+  "upd_news": "Was ist neu",
+  "upd_loading": "Wird heruntergeladen. Danach startet die App neu.",
+  "upd_failed": "Das Update hat nicht geklappt.",
+  "upd_install": "Jetzt installieren",
+  "upd_later": "Später",
+  "privacy_upd": "Beim Start und einmal am Tag fragt die App bei GitHub nach, ob es eine neue Version gibt. GitHub sieht dabei deine IP-Adresse."
  },
  "en": {
   "font": [
@@ -195,7 +208,20 @@
   "restore_done": "Done: the save from %s is back. You can start WoW now.",
   "restore_fail": "Restoring did not work. Your save is unchanged.",
   "yes": "Yes",
-  "no": "No"
+  "no": "No",
+  "upd_auto": "Install updates by itself when WoW and this window are closed",
+  "upd_check": "Check for updates",
+  "upd_checking": "Checking …",
+  "upd_none": "You have the latest version.",
+  "upd_offline": "No connection to GitHub.",
+  "upd_new": "New version %s",
+  "upd_have": "Installed: %s",
+  "upd_news": "What's new",
+  "upd_loading": "Downloading. The app restarts afterwards.",
+  "upd_failed": "The update did not work.",
+  "upd_install": "Install now",
+  "upd_later": "Later",
+  "privacy_upd": "At startup and once a day the app asks GitHub whether there is a new version. GitHub sees your IP address when it does."
  },
  "fr": {
   "font": [
@@ -294,7 +320,20 @@
   "restore_done": "Terminé : la sauvegarde du %s est de retour. Tu peux lancer WoW.",
   "restore_fail": "La restauration n'a pas fonctionné. Ta sauvegarde est inchangée.",
   "yes": "Oui",
-  "no": "Non"
+  "no": "Non",
+  "upd_auto": "Installer les mises à jour tout seul quand WoW et cette fenêtre sont fermés",
+  "upd_check": "Rechercher des mises à jour",
+  "upd_checking": "Vérification …",
+  "upd_none": "Tu as la dernière version.",
+  "upd_offline": "Pas de connexion à GitHub.",
+  "upd_new": "Nouvelle version %s",
+  "upd_have": "Version installée : %s",
+  "upd_news": "Nouveautés",
+  "upd_loading": "Téléchargement en cours. L'application redémarre ensuite.",
+  "upd_failed": "La mise à jour a échoué.",
+  "upd_install": "Installer maintenant",
+  "upd_later": "Plus tard",
+  "privacy_upd": "Au démarrage et une fois par jour, l'application demande à GitHub s'il existe une nouvelle version. GitHub voit alors ton adresse IP."
  },
  "es": {
   "font": [
@@ -393,7 +432,20 @@
   "restore_done": "Listo: la partida del %s ha vuelto. Ya puedes abrir WoW.",
   "restore_fail": "No se pudo restaurar. Tu partida no ha cambiado.",
   "yes": "Sí",
-  "no": "No"
+  "no": "No",
+  "upd_auto": "Instalar las actualizaciones por sí sola cuando WoW y esta ventana estén cerrados",
+  "upd_check": "Buscar actualizaciones",
+  "upd_checking": "Comprobando …",
+  "upd_none": "Tienes la última versión.",
+  "upd_offline": "Sin conexión con GitHub.",
+  "upd_new": "Nueva versión %s",
+  "upd_have": "Instalada: %s",
+  "upd_news": "Novedades",
+  "upd_loading": "Descargando. Después la aplicación se reinicia.",
+  "upd_failed": "La actualización ha fallado.",
+  "upd_install": "Instalar ahora",
+  "upd_later": "Más tarde",
+  "privacy_upd": "Al iniciarse y una vez al día, la aplicación pregunta a GitHub si hay una versión nueva. GitHub ve entonces tu dirección IP."
  },
  "it": {
   "font": [
@@ -492,7 +544,20 @@
   "restore_done": "Fatto: il salvataggio del %s è tornato. Ora puoi avviare WoW.",
   "restore_fail": "Il ripristino non è riuscito. Il tuo salvataggio è invariato.",
   "yes": "Sì",
-  "no": "No"
+  "no": "No",
+  "upd_auto": "Installa da sola gli aggiornamenti quando WoW e questa finestra sono chiusi",
+  "upd_check": "Cerca aggiornamenti",
+  "upd_checking": "Controllo in corso …",
+  "upd_none": "Hai l'ultima versione.",
+  "upd_offline": "Nessuna connessione a GitHub.",
+  "upd_new": "Nuova versione %s",
+  "upd_have": "Installata: %s",
+  "upd_news": "Novità",
+  "upd_loading": "Download in corso. Poi l'app si riavvia.",
+  "upd_failed": "L'aggiornamento non è riuscito.",
+  "upd_install": "Installa ora",
+  "upd_later": "Più tardi",
+  "privacy_upd": "All'avvio e una volta al giorno l'app chiede a GitHub se c'è una nuova versione. In quel momento GitHub vede il tuo indirizzo IP."
  },
  "pt": {
   "font": [
@@ -591,7 +656,20 @@
   "restore_done": "Pronto: o jogo salvo de %s está de volta. Você já pode abrir o WoW.",
   "restore_fail": "Não foi possível restaurar. Seu jogo salvo não mudou.",
   "yes": "Sim",
-  "no": "Não"
+  "no": "Não",
+  "upd_auto": "Instalar atualizações sozinho quando o WoW e esta janela estiverem fechados",
+  "upd_check": "Procurar atualizações",
+  "upd_checking": "Verificando …",
+  "upd_none": "Você tem a versão mais recente.",
+  "upd_offline": "Sem conexão com o GitHub.",
+  "upd_new": "Nova versão %s",
+  "upd_have": "Instalada: %s",
+  "upd_news": "Novidades",
+  "upd_loading": "Baixando. Depois o aplicativo reinicia.",
+  "upd_failed": "A atualização não funcionou.",
+  "upd_install": "Instalar agora",
+  "upd_later": "Mais tarde",
+  "privacy_upd": "Ao iniciar e uma vez por dia, o aplicativo pergunta ao GitHub se há uma nova versão. Nesse momento o GitHub vê seu endereço IP."
  },
  "ru": {
   "font": [
@@ -690,7 +768,20 @@
   "restore_done": "Готово: сохранение от %s возвращено. Можно запускать WoW.",
   "restore_fail": "Восстановить не удалось. Твоё сохранение не изменилось.",
   "yes": "Да",
-  "no": "Нет"
+  "no": "Нет",
+  "upd_auto": "Устанавливать обновления самостоятельно, когда WoW и это окно закрыты",
+  "upd_check": "Проверить обновления",
+  "upd_checking": "Проверка …",
+  "upd_none": "У тебя последняя версия.",
+  "upd_offline": "Нет связи с GitHub.",
+  "upd_new": "Новая версия %s",
+  "upd_have": "Установлена %s",
+  "upd_news": "Что нового",
+  "upd_loading": "Загрузка. Потом приложение перезапустится.",
+  "upd_failed": "Обновление не удалось.",
+  "upd_install": "Установить сейчас",
+  "upd_later": "Позже",
+  "privacy_upd": "При запуске и раз в день приложение спрашивает у GitHub, есть ли новая версия. GitHub при этом видит твой IP-адрес."
  },
  "ko": {
   "font": [
@@ -789,7 +880,20 @@
   "restore_done": "%s 저장 데이터를 복원했습니다. 이제 WoW를 시작해도 됩니다.",
   "restore_fail": "복원하지 못했습니다. 저장 데이터는 그대로입니다.",
   "yes": "예",
-  "no": "아니요"
+  "no": "아니요",
+  "upd_auto": "WoW와 이 창이 닫혀 있을 때 업데이트를 자동으로 설치",
+  "upd_check": "업데이트 확인",
+  "upd_checking": "확인 중 …",
+  "upd_none": "최신 버전입니다.",
+  "upd_offline": "GitHub에 연결할 수 없습니다.",
+  "upd_new": "새 버전 %s",
+  "upd_have": "설치된 버전: %s",
+  "upd_news": "새로운 점",
+  "upd_loading": "다운로드 중입니다. 끝나면 앱이 다시 시작됩니다.",
+  "upd_failed": "업데이트하지 못했습니다.",
+  "upd_install": "지금 설치",
+  "upd_later": "나중에",
+  "privacy_upd": "앱은 시작할 때와 하루에 한 번 GitHub에 새 버전이 있는지 확인합니다. 이때 GitHub에 IP 주소가 전달됩니다."
  },
  "zh": {
   "font": [
@@ -888,7 +992,20 @@
   "restore_done": "完成：%s 的存档已恢复。现在可以启动 WoW。",
   "restore_fail": "恢复失败。你的存档没有改变。",
   "yes": "是",
-  "no": "否"
+  "no": "否",
+  "upd_auto": "在 WoW 和此窗口关闭时自动安装更新",
+  "upd_check": "检查更新",
+  "upd_checking": "正在检查 …",
+  "upd_none": "已是最新版本。",
+  "upd_offline": "无法连接 GitHub。",
+  "upd_new": "新版本 %s",
+  "upd_have": "当前版本：%s",
+  "upd_news": "更新内容",
+  "upd_loading": "正在下载，完成后应用会重新启动。",
+  "upd_failed": "更新失败。",
+  "upd_install": "立即安装",
+  "upd_later": "以后再说",
+  "privacy_upd": "应用会在启动时以及每天一次向 GitHub 查询是否有新版本。此时 GitHub 会看到你的 IP 地址。"
  },
  "tw": {
   "font": [
@@ -987,6 +1104,19 @@
   "restore_done": "完成：%s 的存檔已還原。現在可以啟動 WoW。",
   "restore_fail": "還原失敗。你的存檔沒有改變。",
   "yes": "是",
-  "no": "否"
+  "no": "否",
+  "upd_auto": "在 WoW 和此視窗關閉時自動安裝更新",
+  "upd_check": "檢查更新",
+  "upd_checking": "正在檢查 …",
+  "upd_none": "已是最新版本。",
+  "upd_offline": "無法連線至 GitHub。",
+  "upd_new": "新版本 %s",
+  "upd_have": "目前版本：%s",
+  "upd_news": "更新內容",
+  "upd_loading": "正在下載，完成後應用程式會重新啟動。",
+  "upd_failed": "更新失敗。",
+  "upd_install": "立即安裝",
+  "upd_later": "稍後再說",
+  "privacy_upd": "應用程式會在啟動時以及每天一次向 GitHub 查詢是否有新版本。此時 GitHub 會看到你的 IP 位址。"
  }
 }
