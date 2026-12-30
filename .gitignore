@@ -1,0 +1,10 @@
+target/
+dist/
+__pycache__/
+# brauchen die Python-App und den Server aus den Nachbarordnern
+tests/bruecke.py
+tests/original_tests.py
+tests/vergleich.py
+tests/fenster/
+examples/
+ENTWICKLUNG.md

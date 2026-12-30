@@ -1,0 +1,45 @@
+# Testet die App, baut das Setup und probiert es auf einem frischen Windows aus.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test
+        run: cargo test --locked
+      - name: Build
+        run: cargo build --release --locked
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe -OutFile inno.exe
+          if ((Get-FileHash inno.exe).Hash -ne "9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732") { throw "Inno Setup: falsche Prüfsumme" }
+          Start-Process .\inno.exe "/VERYSILENT /SUPPRESSMSGBOXES /CURRENTUSER /DIR=$env:RUNNER_TEMP\inno" -Wait
+          & "$env:RUNNER_TEMP\inno\ISCC.exe" /Q installer\setup.iss
+          if ($LASTEXITCODE) { throw "Setup nicht gebaut" }
+          Get-FileHash dist\*.exe | Format-List
+      - name: Try the setup
+        shell: pwsh
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          tests\setup.ps1 dist\WorldOfSoulscraft-Companion-Setup.exe $version
+      - uses: actions/upload-artifact@v7
+        with:
+          name: setup
+          path: dist/WorldOfSoulscraft-Companion-Setup.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: symbols
+          path: |
+            target/release/WorldOfSoulscraft-Companion.exe
+            target/release/WorldOfSoulscraft_Companion.pdb

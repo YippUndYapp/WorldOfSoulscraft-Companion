@@ -1,0 +1,3 @@
+# Laufzeit fest einbauen: die Exe braucht keine Visual-C++-Installation.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
