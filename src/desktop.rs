@@ -165,7 +165,8 @@ impl Autostart {
     }
 
     pub fn set(&self, on: bool) -> std::io::Result<()> {
-        let key = RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(RUN_KEY, KEY_SET_VALUE)?;
+        // auf einem frischen Windows gibt es den Schlüssel noch nicht
+        let (key, _) = RegKey::predef(HKEY_CURRENT_USER).create_subkey_with_flags(RUN_KEY, KEY_SET_VALUE)?;
         if on {
             return key.set_value(self.name, &self.command);
         }
